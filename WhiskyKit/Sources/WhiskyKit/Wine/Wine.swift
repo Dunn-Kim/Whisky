@@ -1053,6 +1053,9 @@ public class Wine {
             } catch {
                 Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
             }
+            // Posted whether or not the kill worked: views showing the bottle as
+            // running or orphaned re-check by probing the wineserver.
+            ProcessRegistry.shared.postChange(for: bottle.url)
         }
     }
 
@@ -1109,6 +1112,7 @@ public class Wine {
         while process.isRunning, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(50))
         }
+        ProcessRegistry.shared.postChange(for: bottle.url)
         return !process.isRunning
     }
 }
