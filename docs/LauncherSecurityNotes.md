@@ -150,9 +150,9 @@ The CEF sandbox **cannot function under Wine** because:
 
 **In UI (LauncherConfigSection.swift):**
 - Orange shield icon with "Security Note"
-- Clear explanation of CEF sandbox disable
-- "Only use with trusted launchers from reputable companies"
-- Visible warning when compatibility mode enabled
+- Says Whisky turns off the Chromium sandbox for every program it runs, because the sandbox can't work under Wine
+- "Only run launchers and programs from sources you trust"
+- Shown in the Launcher Compatibility section when compatibility mode is on
 
 ### 2. User Awareness ✅
 
