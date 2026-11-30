@@ -1053,6 +1053,10 @@ public class Wine {
             } catch {
                 Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
             }
+            // `-k` reaches only processes a running wineserver knows. Ones a dead
+            // server left behind are stopped here, or they outlive every Stop.
+            let prefix = bottle.url
+            await Task.detached(priority: .userInitiated) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
             // Posted whether or not the kill worked: views showing the bottle as
             // running or orphaned re-check by probing the wineserver.
             ProcessRegistry.shared.postChange(for: bottle.url)
@@ -1090,6 +1094,8 @@ public class Wine {
     @MainActor
     @discardableResult
     public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) -> Bool {
+        // Also when wineserver can't be started: the sweep doesn't need it.
+        defer { StrandedWineProcesses.stop(inPrefix: bottle.url) }
         guard let process = startWineserverKill(bottle: bottle) else { return false }
         let deadline = Date().addingTimeInterval(timeout)
         while process.isRunning, Date() < deadline {
@@ -1107,10 +1113,17 @@ public class Wine {
     ///   over a merge when it exits.
     @MainActor
     public static func stopBottle(bottle: Bottle, timeout: TimeInterval = 5) async -> Bool {
-        guard let process = startWineserverKill(bottle: bottle) else { return false }
+        guard let process = startWineserverKill(bottle: bottle) else {
+            ProcessRegistry.shared.postChange(for: bottle.url)
+            return false
+        }
         let deadline = Date().addingTimeInterval(timeout)
         while process.isRunning, Date() < deadline {
             try? await Task.sleep(for: .milliseconds(50))
+        }
+        if !process.isRunning {
+            let prefix = bottle.url
+            await Task.detached(priority: .userInitiated) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
         }
         ProcessRegistry.shared.postChange(for: bottle.url)
         return !process.isRunning

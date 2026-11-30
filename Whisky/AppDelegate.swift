@@ -49,6 +49,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         Task.detached {
             await TempFileTracker.shared.cleanupOldFiles(olderThan: 24 * 60 * 60)
         }
+
+        // Stop Wine processes whose wineserver has exited: they can never run
+        // anything again, and some spin a core until they are killed.
+        Task {
+            // Wait for bottles to load (BottleVM needs time to initialize)
+            try? await Task.sleep(for: .seconds(2))
+            let prefixes = BottleVM.shared.bottles.map(\.url)
+            let stopped = await Task.detached(priority: .utility) {
+                prefixes.reduce(0) { $0 + StrandedWineProcesses.stop(inPrefix: $1).count }
+            }.value
+            if stopped > 0 {
+                logger.info("Stopped \(stopped) Wine process(es) left behind by a wineserver that had exited")
+            }
+        }
     }
 
     /// The "Terminate Wine processes when Whisky closes" setting.

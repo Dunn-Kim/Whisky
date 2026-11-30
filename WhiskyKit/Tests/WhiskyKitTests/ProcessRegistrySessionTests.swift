@@ -179,7 +179,7 @@ final class ProcessRegistrySessionTests: XCTestCase {
 
         // Nothing registered: a program started outside Whisky. The sidebar
         // still has to hear that the bottle was stopped.
-        await Wine.terminateBottle(bottle)
+        _ = await Wine.stopBottle(bottle: bottle)
 
         XCTAssertEqual(recorder.urls.filter { $0 == bottleURL }.count, 1)
     }
