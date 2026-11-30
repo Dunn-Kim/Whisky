@@ -1133,8 +1133,12 @@ public class Wine {
     /// because the process exits as soon as the delegate returns, so the
     /// asynchronous ``killBottle(bottle:)`` left every Wine process alive
     /// on quit whatever the kill-on-quit setting said.
+    ///
+    /// - Returns: Whether `wineserver -k` returned before `timeout`. On `false`
+    ///   the bottle may still be running.
     @MainActor
-    public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) {
+    @discardableResult
+    public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) -> Bool {
         // Also when wineserver can't be started: the sweep doesn't need it.
         defer { StrandedWineProcesses.stop(inPrefix: bottle.url) }
         let process = Process()
@@ -1148,12 +1152,13 @@ public class Wine {
             try process.run()
         } catch {
             Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
-            return
+            return false
         }
         let deadline = Date().addingTimeInterval(timeout)
         while process.isRunning, Date() < deadline {
             Thread.sleep(forTimeInterval: 0.05)
         }
+        return !process.isRunning
     }
 
     /// Installs DXVK libraries into a bottle's Windows system directories.

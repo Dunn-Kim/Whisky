@@ -108,15 +108,20 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         let globalKill = Self.killOnTerminate
 
         // Per-bottle kill-on-quit with policy overrides
+        var stoppedEveryBottle = true
         for bottle in BottleVM.shared.bottles {
             let bottlePolicy = bottle.settings.killOnQuit
-            if bottlePolicy.stopsOnQuit(globalKill: globalKill) {
-                // Synchronous: the app exits when this delegate returns.
-                Wine.killBottleAndWait(bottle: bottle)
+            guard bottlePolicy.stopsOnQuit(globalKill: globalKill) else { continue }
+            // Synchronous: the app exits when this delegate returns.
+            if Wine.killBottleAndWait(bottle: bottle) {
                 ProcessRegistry.shared.clearRegistry(for: bottle.url)
                 logger.info(
                     "Killing bottle '\(bottle.settings.name)' on quit (policy: \(String(describing: bottlePolicy)))"
                 )
+            } else {
+                // Its launch session stays in the record, so the next launch stops it.
+                stoppedEveryBottle = false
+                logger.error("Bottle '\(bottle.settings.name)' did not stop on quit; the next launch stops it")
             }
         }
 
@@ -127,7 +132,13 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         }
 
         // Last: a run that dies before this point counts as not ended cleanly.
-        sessionStore.endCleanly()
+        // So does one that left a bottle running: the startup sweep only acts
+        // after an unclean end, and that bottle is what it is there to stop.
+        if stoppedEveryBottle {
+            sessionStore.endCleanly()
+        } else {
+            sessionStore.heartbeat()
+        }
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {

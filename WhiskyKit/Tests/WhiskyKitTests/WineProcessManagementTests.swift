@@ -76,6 +76,14 @@ final class WineProcessManagementTests: XCTestCase {
         XCTAssertEqual(logFiles(in: logsFolder).count, 1)
     }
 
+    /// The quit handler keeps a bottle in the session record when its kill did
+    /// not finish, and a kill that never started did not finish.
+    @MainActor
+    func testBlockingKillReportsFailureWhenWineserverCannotStart() throws {
+        let (bottle, _) = try makeBottleWithoutRuntime()
+        XCTAssertFalse(Wine.killBottleAndWait(bottle: bottle, timeout: 1))
+    }
+
     // MARK: - Helpers
 
     /// A bottle in a temporary folder, and a logs folder next to it for the test
