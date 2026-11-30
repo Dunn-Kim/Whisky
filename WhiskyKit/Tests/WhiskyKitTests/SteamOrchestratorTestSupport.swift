@@ -42,6 +42,8 @@ final class FakeSteamClientDriver: SteamClientDriver {
 
     private(set) var listCalls = 0
     private(set) var hostCalls = 0
+    /// Reads of the host's `steam.exe` PIDs: one per pass of the client wait.
+    private(set) var hostPIDCalls = 0
     private(set) var startClientCalls = 0
     private(set) var fixesCalls = 0
     private(set) var launched: [Int] = []
@@ -63,6 +65,7 @@ final class FakeSteamClientDriver: SteamClientDriver {
     }
 
     func hostSteamPIDs() async -> Set<Int32> {
+        hostPIDCalls += 1
         if let hostSteamPIDOverride {
             return hostSteamPIDOverride
         }
@@ -130,10 +133,11 @@ enum SteamOrchestratorFixture {
 
     /// For tests whose waits succeed. Each wait returns as soon as the
     /// process it watches for appears, so these budgets only bound a failure
-    /// and cost a passing test nothing.
+    /// and cost a passing test nothing. They are generous because a loaded CI
+    /// runner can keep the main actor busy for many seconds.
     static let patient = SteamClientOrchestrator.Timing(
-        clientReadyTimeout: 10,
-        launchGrace: 10,
+        clientReadyTimeout: 60,
+        launchGrace: 60,
         pollInterval: .milliseconds(5),
         trackingInterval: .milliseconds(10),
         // Shorter than the launch grace, as in `fast`.
@@ -180,7 +184,7 @@ enum SteamOrchestratorFixture {
     /// out, so a stuck launch fails on the orchestrator's own error rather
     /// than on this wait. A passing test returns as soon as `condition` holds.
     static func eventually(
-        _ message: Comment, timeout: Duration = .seconds(30), _ condition: () -> Bool
+        _ message: Comment, timeout: Duration = .seconds(150), _ condition: () -> Bool
     ) async {
         let deadline = ContinuousClock.now + timeout
         while !condition(), ContinuousClock.now < deadline {

@@ -64,6 +64,110 @@ section is upstream's changelog, unchanged.
 
 ## [Unreleased]
 
+### Added
+- Rain World has a Game Configuration that runs it on DXMT. On DXVK the
+  GPU hangs after a few minutes of play ([#427]).
+
+### Changed
+- The Wine engine download falls back to mirrors when GitHub is slow or
+  unreachable, and Macs set to mainland China try the mirrors first. Every
+  download is still checked against the engine's published hash, whichever
+  server sent it. A single download attempt also no longer stops after 10
+  minutes, which cut off slow connections part way ([#441]).
+- Permission prompts are now translated. macOS asks for camera,
+  microphone, Terminal, folder and volume access in your language
+  instead of always in English ([#429]).
+
+### Fixed
+- Launching a program through Steam no longer shows "Crash detected".
+  Steam's `gldriverquery.exe` helper fails to load `SDL2.dll` on every
+  launch, which is harmless, and diagnostics now ignore it ([#434]).
+- Guided Troubleshooting no longer offers to install DXVK with
+  winetricks. Whisky manages DXVK itself through the bottle's graphics
+  backend setting ([#435]).
+- Stopping a bottle now also stops Wine programs whose wineserver had
+  already exited. Whisky couldn't see or stop them before, and some kept
+  a CPU core busy until logout; Whisky also cleans them up at launch
+  ([#440]).
+
+## [3.10.4] - 2026-11-26 (App)
+
+### Added
+- Settings has a new Beta Engine section. Try Beta Engine installs the
+  newest beta engine in one click, checked against its published hash,
+  and Switch Back to Stable returns to the regular engine the same way.
+  Your bottles stay as they are, and nothing needs Terminal anymore
+  ([#419]).
+
+## [3.10.3] - 2026-11-25 (App)
+
+### Changed
+- Whisky is now fully translated into Simplified Chinese, and the French
+  and Polish translations cover more of the app. Thanks to the community
+  translators on Crowdin ([#411]).
+
+### Fixed
+- Opening Whisky no longer stops games and programs that are already
+  running in its bottles, such as ones started with the `whisky` command, a
+  Whisky shortcut or Steam while the app was closed. When Whisky crashes or
+  is force-quit, the next launch still stops what that run had started, as
+  quitting normally would have, and nothing else ([#398]).
+- The Running Processes page no longer shows "Checking for processes..."
+  indefinitely when no app is running in the bottle, and says when only
+  Wine's background processes are running ([#398]).
+- After you stop a bottle whose programs were started outside Whisky, its
+  orange "started outside Whisky" mark in the sidebar clears right away
+  instead of up to a minute later ([#399]).
+- The Security Note under Launcher Compatibility now says Whisky turns off
+  the Chromium sandbox for every program it runs, because the sandbox can't
+  work under Wine. It said only launcher compatibility did ([#401]).
+- With the Game Porting Toolkit imported, Whisky now tells Wine where
+  Apple's `libd3dshared.dylib` is, so the engine turns on its D3DMetal
+  support code. Without it, some D3DMetal games, such as Red Dead
+  Redemption 2, could hang at start ([#407]).
+- Importing the Game Porting Toolkit in Settings no longer greys out
+  "Game Porting Toolkit.app" in the file picker. Whisky imports D3DMetal from
+  an app that carries it, such as the Homebrew build, and an app that doesn't
+  gets an error that says to choose Apple's .dmg instead. Settings now says
+  which file to choose and links to Apple's download page ([#413]).
+
+## [3.10.2] - 2026-11-16 (App)
+
+### Fixed
+- The Rockstar Games Launcher gets past "Initializing" and signs in, with
+  or without GPTK imported: Whisky runs it on Wine's own Direct3D with the
+  OpenGL renderer, the only setup its window draws on, and keeps the
+  NVIDIA bridges away from it and its Social Club helper ([#389], [#382]).
+  With GPTK imported, Whisky puts Wine's own Direct3D 11 in the bottle's
+  system folder and gives Steam and Social Club their own copies of DXVK,
+  so both keep drawing. A new setting in the bottle's launcher settings
+  turns this off, and it is not applied when a game or program in the
+  bottle needs DXVK from the system folder ([#391]).
+- Starting the Rockstar Games Launcher from the Programs tab in a Steam
+  bottle no longer switches the whole bottle to DXVK, which took GTA V
+  Enhanced and other Steam games off D3DMetal ([#389], [#382]).
+  Steam bottles that an earlier version had already switched get Steam's
+  profile back once, and go back to Recommended when D3DMetal is
+  installed ([#395]). If a Steam bottle still shows Steam as its launcher
+  but stayed on DXVK after you started the Rockstar launcher in it, set
+  its Graphics Backend back to Recommended: Whisky can't tell that apart
+  from DXVK you picked yourself.
+- Apply Launcher Fixes for the Rockstar Games Launcher in a Steam bottle
+  now reapplies Steam's settings and keeps the bottle's graphics backend,
+  instead of reporting fixes it never applied ([#395]).
+- Updating or reinstalling WhiskyWine no longer removes the installed
+  runtime before the new one is in place. A failed or cancelled download,
+  a full disk, a damaged archive or quitting Whisky mid-install now leaves
+  the current runtime and every bottle working, and the update is offered
+  again on the next launch. Accepting the update alert also goes straight
+  to the download, which never started for anyone who hadn't answered the
+  analytics question. Thanks to [@Legatia] for the fix ([#322], from [#320]).
+- When a network filter, firewall or Wi-Fi sign-in page answers in place of
+  the WhiskyWine download, setup now says so and names the sites to allow,
+  instead of "The data couldn't be read because it isn't in the correct
+  format" or a failed integrity check. Setup errors longer than one line are
+  no longer cut off ([#397], from [#311]).
+
 ## [3.10.1] - 2026-11-15 (App)
 
 ### Fixed
@@ -1499,7 +1603,10 @@ up to date.
 
 <!-- Links below are generated by scripts/changelog-links.py. -->
 
-[Unreleased]: https://github.com/frankea/Whisky/compare/app-v3.10.1...HEAD
+[Unreleased]: https://github.com/frankea/Whisky/compare/app-v3.10.4...HEAD
+[3.10.4]: https://github.com/frankea/Whisky/releases/tag/app-v3.10.4
+[3.10.3]: https://github.com/frankea/Whisky/releases/tag/app-v3.10.3
+[3.10.2]: https://github.com/frankea/Whisky/releases/tag/app-v3.10.2
 [3.10.1]: https://github.com/frankea/Whisky/releases/tag/app-v3.10.1
 [3.10.0]: https://github.com/frankea/Whisky/releases/tag/app-v3.10.0
 [3.9.2]: https://github.com/frankea/Whisky/releases/tag/app-v3.9.2
@@ -1635,9 +1742,12 @@ up to date.
 [#306]: https://github.com/frankea/Whisky/issues/306
 [#307]: https://github.com/frankea/Whisky/issues/307
 [#310]: https://github.com/frankea/Whisky/issues/310
+[#311]: https://github.com/frankea/Whisky/issues/311
 [#313]: https://github.com/frankea/Whisky/issues/313
 [#318]: https://github.com/frankea/Whisky/issues/318
+[#320]: https://github.com/frankea/Whisky/issues/320
 [#321]: https://github.com/frankea/Whisky/issues/321
+[#322]: https://github.com/frankea/Whisky/issues/322
 [#323]: https://github.com/frankea/Whisky/issues/323
 [#330]: https://github.com/frankea/Whisky/issues/330
 [#331]: https://github.com/frankea/Whisky/issues/331
@@ -1683,6 +1793,23 @@ up to date.
 [#382]: https://github.com/frankea/Whisky/issues/382
 [#384]: https://github.com/frankea/Whisky/issues/384
 [#385]: https://github.com/frankea/Whisky/issues/385
+[#389]: https://github.com/frankea/Whisky/issues/389
+[#391]: https://github.com/frankea/Whisky/issues/391
+[#395]: https://github.com/frankea/Whisky/issues/395
+[#397]: https://github.com/frankea/Whisky/issues/397
+[#398]: https://github.com/frankea/Whisky/issues/398
+[#399]: https://github.com/frankea/Whisky/issues/399
+[#401]: https://github.com/frankea/Whisky/issues/401
+[#407]: https://github.com/frankea/Whisky/issues/407
+[#411]: https://github.com/frankea/Whisky/issues/411
+[#413]: https://github.com/frankea/Whisky/issues/413
+[#419]: https://github.com/frankea/Whisky/issues/419
+[#427]: https://github.com/frankea/Whisky/issues/427
+[#429]: https://github.com/frankea/Whisky/issues/429
+[#434]: https://github.com/frankea/Whisky/issues/434
+[#435]: https://github.com/frankea/Whisky/issues/435
+[#440]: https://github.com/frankea/Whisky/issues/440
+[#441]: https://github.com/frankea/Whisky/issues/441
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim
@@ -1690,6 +1817,7 @@ up to date.
 [@EwoudVV]: https://github.com/EwoudVV
 [@furknataman]: https://github.com/furknataman
 [@jaxjixmix]: https://github.com/jaxjixmix
+[@Legatia]: https://github.com/Legatia
 [@PolarisSdesu]: https://github.com/PolarisSdesu
 [@RodrigoLScorza]: https://github.com/RodrigoLScorza
 [@rolling7ho]: https://github.com/rolling7ho

@@ -453,10 +453,15 @@ public class Wine {
     ///   - dxmtFolder: The DXMT payload a launch on DXMT copies into the prefix and, for a
     ///     launcher carrying a DXMT plan or a game with copies already recorded, beside the
     ///     game's executables. Defaults to the installed one; tests pass their own.
+    ///   - rockstarRuntime: Where a DXVK launch in a bottle with the Rockstar Games Launcher
+    ///     reads Wine's own `d3d11` and `dxgi` for its swapped layout. Defaults to the
+    ///     installed runtime and GPTK store; tests pass fixtures, or a runtime holding
+    ///     nothing, so a Mac with GPTK deployed cannot swap a test bottle.
     /// - Returns: The environment and `wine64` arguments the launch runs with.
     /// - Throws: An error if a backend's files cannot be deployed or the DLL override import
     ///   cannot be started. A failed font alias import is only logged.
     @MainActor
+    // swiftlint:disable:next function_body_length
     static func prepareProgramLaunch(
         at url: URL, args: [String] = [], bottle: Bottle, environment: [String: String] = [:],
         programOverrides: ProgramOverrides? = nil, programSettings: ProgramSettings? = nil,
@@ -472,7 +477,8 @@ public class Wine {
         importer: RegistryImporter = { try await importRegistry(document: $0, bottle: $1) },
         virtualDesktopQuery: VirtualDesktopQuery = { try await isVirtualDesktopEnabled(bottle: $0) },
         dxvkFolder: URL = Wine.dxvkFolder,
-        dxmtFolder: URL = Wine.dxmtFolder
+        dxmtFolder: URL = Wine.dxmtFolder,
+        rockstarRuntime: RockstarD3DRuntime = .installed
     ) async throws -> PreparedLaunch {
         // Font aliases first, before any setting is read: their import can take
         // a few seconds, and a setting changed during it would leave this launch
@@ -518,21 +524,19 @@ public class Wine {
 
         try prepareBackendPrefix(effectiveBackend, bottle: bottle, dxmtFolder: dxmtFolder)
 
-        // The MetalFX placeholder serves the bottle's games, and only D3DMetal
-        // answers it. A launcher's or front end's own launch says nothing about
-        // them, so it is keyed on what they resolve to: keyed on the launcher's
-        // DXVK, every Steam start took away the placeholder its games need
-        // (#276), and 3DMark's DLSS feature test is a D3DMetal workload.
-        let gamesBackend = bottle.settings.graphicsBackend == .recommended
-            ? recommendedBackend : bottle.settings.graphicsBackend
-        applyMetalFX(bottle: bottle, backend: steering == nil ? effectiveBackend : gamesBackend)
+        applyLaunchMetalFX(bottle, effectiveBackend, steered: steering != nil, games: recommendedBackend)
 
-        try deployLauncherAndGameLayers(
+        let rockstarLayout = try deployLauncherAndGameLayers(
             bottle: bottle, effectiveBackend: effectiveBackend, programOverrides: programOverrides,
             launcherCarriesDescendantPlan: overridesApplyToDescendants && launcher != nil,
             gameExecutables: overridesApplyToDescendants ? descendantExecutableURLs : [url],
             steamGamesBackend: launcher == .steam ? recommendedBackend : nil,
-            dxvkFolder: dxvkFolder, dxmtFolder: dxmtFolder
+            dxvkFolder: dxvkFolder, dxmtFolder: dxmtFolder,
+            rockstar: RockstarD3DLaunch(
+                url: url, launcher: launcher, descendantLaunchers: descendantLaunchers,
+                recommendedBackend: recommendedBackend, payloadDeployed: builtinD3D12IsD3DMetal,
+                runtime: rockstarRuntime
+            )
         )
 
         var wineEnvironment = launchEnvironment(
@@ -551,6 +555,7 @@ public class Wine {
             descendantLaunchers: descendantLaunchers,
             recommendedBackend: recommendedBackend,
             builtinD3D12IsD3DMetal: builtinD3D12IsD3DMetal,
+            rockstarLayout: rockstarLayout,
             writer: overrideWriter
         )
 
@@ -559,9 +564,8 @@ public class Wine {
         )
         // The launch's own environment wins, so a program can still name another icon.
         let dockIcon = await dockIconEnvironment(icon: IconCache.shared.icon(for: url), for: url)
-        return PreparedLaunch(
-            environment: wineEnvironment.merging(dockIcon) { current, _ in current }, arguments: arguments
-        )
+        wineEnvironment.merge(dockIcon) { current, _ in current }
+        return PreparedLaunch(environment: wineEnvironment, arguments: arguments)
     }
 
     /// The concrete backend a launch runs on: an explicit choice as is, and
@@ -1094,12 +1098,33 @@ public class Wine {
     @MainActor
     public static func killBottle(bottle: Bottle) {
         Task {
-            do {
-                _ = try await runWineserver(["-k"], bottle: bottle)
-            } catch {
-                Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
-            }
+            await terminateBottle(bottle)
         }
+    }
+
+    /// Kills a bottle's wineserver and returns once the kill command has.
+    ///
+    /// The awaitable form of ``killBottle(bottle:)``, for a caller that must
+    /// know the bottle is down before it re-checks it.
+    ///
+    /// `wineserver -k` returns once the server has exited. Afterwards this posts
+    /// ``ProcessRegistry/didChangeNotification`` for the bottle, whether or not
+    /// the kill worked: views showing it as running or orphaned re-check by
+    /// probing the wineserver, so a failed kill still reads as running.
+    ///
+    /// - Parameter bottle: The ``Bottle`` whose processes should be terminated.
+    @MainActor
+    public static func terminateBottle(_ bottle: Bottle) async {
+        do {
+            _ = try await runWineserver(["-k"], bottle: bottle)
+        } catch {
+            Logger.wineKit.error("Failed to kill bottle '\(bottle.settings.name)': \(error.localizedDescription)")
+        }
+        // `-k` reaches only processes a running wineserver knows. Ones a dead
+        // server left behind are stopped here, or they outlive every Stop.
+        let prefix = bottle.url
+        await Task.detached(priority: .userInitiated) { StrandedWineProcesses.stop(inPrefix: prefix) }.value
+        ProcessRegistry.shared.postChange(for: bottle.url)
     }
 
     /// Kills a bottle's wineserver and blocks until the kill command returns.
@@ -1110,6 +1135,8 @@ public class Wine {
     /// on quit whatever the kill-on-quit setting said.
     @MainActor
     public static func killBottleAndWait(bottle: Bottle, timeout: TimeInterval = 5) {
+        // Also when wineserver can't be started: the sweep doesn't need it.
+        defer { StrandedWineProcesses.stop(inPrefix: bottle.url) }
         let process = Process()
         process.executableURL = wineserverBinary
         process.arguments = ["-k"]
@@ -1147,17 +1174,41 @@ public class Wine {
 
     /// Installs the DXVK libraries in `dxvkFolder` into a bottle's Windows
     /// system directories. Tests pass a folder of their own.
+    ///
+    /// With `system32D3D11Source`, `system32\d3d11.dll` is not DXVK's but
+    /// Wine's own `d3d11` from that builtin-marked file, with the marker
+    /// stripped (``installStrippedCopy(at:from:)``, a no-op when it already
+    /// is): the Rockstar Games Launcher's swapped layout
+    /// (``RockstarD3DLayout/swapped(source:)``). The slot is never handed to
+    /// DXVK in between, so a process starting during the deploy finds one or
+    /// the other, both whole. `syswow64` and every other DLL get DXVK as
+    /// without it, and `dxgi.dll` is reconciled after, as on every launch.
+    ///
+    /// - Parameters:
+    ///   - bottle: The bottle to install into.
+    ///   - dxvkFolder: The DXVK payload, with an `x64` and an `x32` folder.
+    ///   - system32D3D11Source: Wine's builtin-marked `d3d11.dll` for the
+    ///     swapped layout, or `nil` for DXVK's own.
+    ///   - reconcileDXGI: Puts the right `dxgi.dll` into the prefix at the
+    ///     given root. Tests pin the runtime it reads.
     @MainActor
-    static func enableDXVK(bottle: Bottle, from dxvkFolder: URL) throws {
+    static func enableDXVK(
+        bottle: Bottle, from dxvkFolder: URL, system32D3D11Source: URL? = nil,
+        reconcileDXGI: (URL) -> Void = { reconcileDXGIForDXVK(prefixRoot: $0) }
+    ) throws {
+        let windows = bottle.url.appending(path: "drive_c").appending(path: "windows")
+        let system32 = windows.appending(path: "system32")
         try FileManager.default.replaceDLLs(
-            in: bottle.url.appending(path: "drive_c").appending(path: "windows").appending(path: "system32"),
-            withContentsIn: dxvkFolder.appending(path: "x64")
+            in: system32, withContentsIn: dxvkFolder.appending(path: "x64"),
+            excluding: system32D3D11Source == nil ? [] : ["d3d11.dll"]
         )
         try FileManager.default.replaceDLLs(
-            in: bottle.url.appending(path: "drive_c").appending(path: "windows").appending(path: "syswow64"),
-            withContentsIn: dxvkFolder.appending(path: "x32")
+            in: windows.appending(path: "syswow64"), withContentsIn: dxvkFolder.appending(path: "x32")
         )
-        reconcileDXGIForDXVK(prefixRoot: bottle.url)
+        if let system32D3D11Source {
+            try installStrippedCopy(at: system32.appending(path: "d3d11.dll"), from: system32D3D11Source)
+        }
+        reconcileDXGI(bottle.url)
     }
 
     /// Reconciles the prefix's `dxgi.dll` with the GPTK payload state, keyed on
@@ -1183,6 +1234,10 @@ public class Wine {
     /// the removal path instead of deploying a dxgi the current runtime never
     /// shipped.
     ///
+    /// Which file counts as Wine's clean dxgi is ``WineD3DSource``'s call, not
+    /// an assumption that `originals/dxgi.dll` is current: backups stamped for
+    /// another engine are refused, and the prefix keeps what it has.
+    ///
     /// The deployed branch still sweeps `syswow64`: GPTK forwards only the
     /// 64-bit builtin, so the 32-bit one is wine's own and DXMT residue there
     /// is just as wrong as without the payload. The sweep is scoped to
@@ -1190,17 +1245,19 @@ public class Wine {
     /// and a both-arch sweep would delete it on every launch.
     static func reconcileDXGIForDXVK(
         prefixRoot: URL,
-        gptkOriginalsDXGI: URL = GPTKImporter.storeFolder
-            .appending(path: "originals").appending(path: "dxgi.dll"),
         gptkPayloadIsDeployed: Bool = GPTKImporter.isDeployed(),
-        libraryFolder: URL = WhiskyWineInstaller.libraryFolder
+        libraryFolder: URL = WhiskyWineInstaller.libraryFolder,
+        store: URL = GPTKImporter.storeFolder
     ) {
         guard gptkPayloadIsDeployed else {
             removeStaleNativeDXGI(prefixRoot: prefixRoot, libraryFolder: libraryFolder)
             return
         }
         removeStaleNativeDXGI(prefixRoot: prefixRoot, libraryFolder: libraryFolder, directories: ["syswow64"])
-        deployCleanDXGI(prefixRoot: prefixRoot, from: gptkOriginalsDXGI)
+        deployCleanDXGI(
+            prefixRoot: prefixRoot,
+            source: WineD3DSource.resolve("dxgi.dll", libraryFolder: libraryFolder, store: store)
+        )
     }
 
     /// Removes a native `dxgi.dll` the prefix must not keep under DXVK.
@@ -1221,7 +1278,7 @@ public class Wine {
     /// per-launch prefix-mutation path.
     ///
     /// Whether removal is the right answer at all is decided by
-    /// ``reconcileDXGIForDXVK(prefixRoot:gptkOriginalsDXGI:gptkPayloadIsDeployed:libraryFolder:)``,
+    /// ``reconcileDXGIForDXVK(prefixRoot:gptkPayloadIsDeployed:libraryFolder:store:)``,
     /// which owns the payload predicate and picks the `directories` to sweep.
     static func removeStaleNativeDXGI(
         prefixRoot: URL,
@@ -1270,8 +1327,28 @@ public class Wine {
         }
     }
 
+    /// winebuild's signature in the 16 bytes at offset 0x40 of every Wine
+    /// builtin PE. The loader treats a file carrying it as a placeholder for
+    /// the builtin in `lib/wine`, never as a DLL in its own right.
+    static let builtinMarker = Data("Wine builtin DLL".utf8)
+
+    /// Whether the PE at `url` carries winebuild's builtin marker.
+    ///
+    /// Stricter than the inverse of ``isNativePE(_:)``, which also answers
+    /// `false` for a file too short to hold the marker: here only a file that
+    /// actually holds the marker counts, so a truncated file is never taken
+    /// for Wine's build of a DLL.
+    static func carriesBuiltinMarker(_ url: URL) -> Bool {
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return false }
+        defer { try? handle.close() }
+        guard (try? handle.seek(toOffset: 0x40)) != nil,
+              let marker = try? handle.read(upToCount: 16)
+        else { return false }
+        return marker == builtinMarker
+    }
+
     /// Strips the "Wine builtin DLL" marker at offset 0x40 from a PE file.
-    private static func stripBuiltinMarker(at fileURL: URL) throws {
+    static func stripBuiltinMarker(at fileURL: URL) throws {
         guard FileManager.default.fileExists(atPath: fileURL.path(percentEncoded: false)) else { return }
         let handle = try FileHandle(forUpdating: fileURL)
         defer { try? handle.close() }
@@ -1283,28 +1360,38 @@ public class Wine {
         try handle.write(contentsOf: Data(dosCode))
     }
 
-    /// Deploys Wine's backed-up clean `dxgi.dll` into the prefix, with the
-    /// builtin marker stripped so the loader accepts it as a true native PE.
+    /// Deploys Wine's clean `dxgi.dll` into the prefix, with the builtin
+    /// marker stripped so the loader accepts it as a true native PE.
     ///
     /// Only `system32` is written: GPTK deploys forwarders into
     /// `wine/x86_64-windows` only, so the 32-bit builtin is still Wine's own
-    /// and the stored 64-bit original has no business in `syswow64`.
+    /// and a 64-bit original has no business in `syswow64`.
+    ///
+    /// `source` is whatever ``WineD3DSource`` resolved for the installed
+    /// engine. When it found nothing safe (backups from an older engine, a
+    /// missing or unmarked file), the prefix keeps the dxgi it has: an older
+    /// engine's dxgi beside this engine's DLLs is worse than no change.
     ///
     /// This runs on every DXVK launch, so a prefix that already holds the
-    /// stripped original is left untouched rather than copied and patched
-    /// again.
-    static func deployCleanDXGI(prefixRoot: URL, from gptkOriginalsDXGI: URL) {
-        let fileManager = FileManager.default
-        guard fileManager.fileExists(atPath: gptkOriginalsDXGI.path(percentEncoded: false)) else { return }
-
+    /// stripped copy is left untouched rather than copied and patched again.
+    /// For the same reason an unavailable source logs one info line per
+    /// launch, not once per session: the reason can change between launches
+    /// (an engine update, a reimport), and the line is what explains why the
+    /// prefix kept its dxgi.
+    static func deployCleanDXGI(prefixRoot: URL, source: WineD3DSource) {
         let sys32DXGI = prefixRoot.appending(path: "drive_c").appending(path: "windows")
             .appending(path: "system32").appending(path: "dxgi.dll")
-        if isStrippedCopy(sys32DXGI, of: gptkOriginalsDXGI) {
+        let sourceURL: URL
+        switch source {
+        case let .libWine(url), let .originals(url):
+            sourceURL = url
+        case let .unavailable(reason):
+            let why = reason.description
+            Logger.wineKit.info("Left the prefix's dxgi.dll as it is, no clean dxgi: \(why, privacy: .public)")
             return
         }
         do {
-            try fileManager.installFile(at: sys32DXGI, from: gptkOriginalsDXGI)
-            try stripBuiltinMarker(at: sys32DXGI)
+            try installStrippedCopy(at: sys32DXGI, from: sourceURL)
         } catch {
             Logger.wineKit.warning(
                 "Could not deploy clean dxgi.dll into prefix: \(error.localizedDescription, privacy: .public)"
@@ -1312,10 +1399,10 @@ public class Wine {
         }
     }
 
-    /// Whether `deployed` is already what ``deployCleanDXGI(prefixRoot:from:)``
+    /// Whether `deployed` is already what ``installStrippedCopy(at:from:)``
     /// would write: a native PE that matches `original` byte for byte outside
     /// the 16-byte marker window at 0x40, the only bytes the strip rewrites.
-    private static func isStrippedCopy(_ deployed: URL, of original: URL) -> Bool {
+    static func isStrippedCopy(_ deployed: URL, of original: URL) -> Bool {
         guard FileManager.default.fileExists(atPath: deployed.path(percentEncoded: false)),
               (try? isNativePE(deployed)) == true,
               let existing = try? Data(contentsOf: deployed),
@@ -1391,7 +1478,7 @@ public class Wine {
         guard let marker = try handle.read(upToCount: 16), marker.count == 16 else {
             return false
         }
-        return marker != Data("Wine builtin DLL".utf8)
+        return marker != builtinMarker
     }
 
     /// Places the per-bottle files a backend needs in the prefix before launch.
@@ -1411,6 +1498,28 @@ public class Wine {
         case .d3dMetal, .dxvk, .wined3d, .recommended:
             break
         }
+    }
+
+    /// ``applyMetalFX(bottle:backend:libraryFolder:)`` for a launch.
+    ///
+    /// The MetalFX placeholder serves the bottle's games, and only D3DMetal
+    /// answers it. A launcher's or front end's own launch says nothing about
+    /// them, so it is keyed on what they resolve to: keyed on the launcher's
+    /// DXVK, every Steam start took away the placeholder its games need
+    /// (#276), and 3DMark's DLSS feature test is a D3DMetal workload.
+    ///
+    /// - Parameters:
+    ///   - bottle: The bottle the launch runs in.
+    ///   - launchBackend: The launch's effective backend.
+    ///   - steered: Whether Recommended steered the launched executable to DXVK.
+    ///   - recommendedBackend: What `.recommended` resolves to for the bottle's games.
+    @MainActor
+    private static func applyLaunchMetalFX(
+        _ bottle: Bottle, _ launchBackend: GraphicsBackend, steered: Bool, games recommendedBackend: GraphicsBackend
+    ) {
+        let gamesBackend = bottle.settings.graphicsBackend == .recommended
+            ? recommendedBackend : bottle.settings.graphicsBackend
+        applyMetalFX(bottle: bottle, backend: steered ? gamesBackend : launchBackend)
     }
 
     /// Opts a bottle in or out of D3DMetal's DLSS-to-MetalFX path, per

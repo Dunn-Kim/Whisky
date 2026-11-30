@@ -71,6 +71,7 @@ struct SettingsView: View {
             Section("settings.updates") {
                 Toggle("settings.toggle.whiskywine.updates", isOn: $checkWhiskyWineUpdates)
             }
+            BetaEngineSection()
             GPTKSettingsSection()
             Section("settings.privacy") {
                 Toggle("settings.toggle.telemetry", isOn: telemetryOptIn)

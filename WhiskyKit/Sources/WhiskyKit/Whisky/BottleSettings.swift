@@ -653,8 +653,11 @@ public struct BottleSettings: Codable, Equatable {
 
     /// Whether to force DXVK in a bottle whose launcher requires it.
     ///
-    /// Only Rockstar Games Launcher does (``LauncherType/requiresDXVK``): it
-    /// cannot render its logo screen without DXVK. When on, detecting it
+    /// Only Rockstar Games Launcher does (``LauncherType/requiresDXVK``), for
+    /// the standalone launcher's processes no launch writes an entry for.
+    /// `Launcher.exe` itself draws on Wine's own Direct3D through its own
+    /// entry (#382), and a bottle with Steam never gets the Rockstar profile,
+    /// so its games stay off this. When on, detecting it
     /// switches the bottle to DXVK, and every launch in the bottle deploys
     /// DXVK and (in launcher compatibility mode) gets its DLL overrides,
     /// whatever ``graphicsBackend`` says.
@@ -662,6 +665,18 @@ public struct BottleSettings: Codable, Equatable {
     public var autoEnableDXVK: Bool {
         get { launcherConfig.autoEnableDXVK }
         set { launcherConfig.autoEnableDXVK = newValue }
+    }
+
+    /// Whether the Rockstar Games Launcher may draw on Wine's own Direct3D
+    /// while GPTK is deployed: Wine's `d3d11` in `system32`, with DXVK copies
+    /// beside Steam's and Social Club's Chromium (#382). On by default.
+    ///
+    /// Turned off, the next launch of Steam or the launcher from Whisky puts
+    /// DXVK back into `system32` and takes the copies back; the launcher then
+    /// cannot draw while GPTK is deployed.
+    public var rockstarWineD3D: Bool {
+        get { launcherConfig.rockstarWineD3D ?? true }
+        set { launcherConfig.rockstarWineD3D = newValue }
     }
 
     /// The last ``LauncherBackendMigration`` this bottle has been through.

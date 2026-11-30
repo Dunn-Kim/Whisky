@@ -52,8 +52,15 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     public var versionPlistURL: String?
     /// Public download URL (safe to share)
     public var downloadURL: String?
+    /// Where the archive being installed came from: `github`, `mirror`, or
+    /// `cached` for one already on disk from an earlier attempt.
+    public var archiveSource: String?
     public var versionHTTPStatus: Int?
     public var downloadHTTPStatus: Int?
+    /// What came back instead of the version plist, when it didn't parse.
+    public var versionResponse: DownloadResponseSummary?
+    /// What came back instead of the runtime archive, when it failed verification.
+    public var downloadResponse: DownloadResponseSummary?
 
     public var bytesReceived: Int64 = 0
     public var bytesExpected: Int64 = 0
@@ -84,8 +91,11 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     public mutating func resetDownloadState(reason: String? = nil) {
         versionPlistURL = nil
         downloadURL = nil
+        archiveSource = nil
         versionHTTPStatus = nil
         downloadHTTPStatus = nil
+        versionResponse = nil
+        downloadResponse = nil
         bytesReceived = 0
         bytesExpected = 0
         lastProgressAt = nil
@@ -170,8 +180,11 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
         lines.append("[NETWORK]")
         appendIfPresent("Version plist", value: sanitizedURLString(versionPlistURL), into: &lines)
         appendIfPresent("Version plist HTTP", value: versionHTTPStatus, into: &lines)
+        appendIfPresent("Version plist response", value: versionResponse?.diagnosticDescription, into: &lines)
         appendIfPresent("Download URL", value: sanitizedURLString(downloadURL), into: &lines)
+        appendIfPresent("Download source", value: archiveSource, into: &lines)
         appendIfPresent("Download HTTP", value: downloadHTTPStatus, into: &lines)
+        appendIfPresent("Download response", value: downloadResponse?.diagnosticDescription, into: &lines)
         lines.append("")
     }
 
