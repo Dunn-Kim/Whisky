@@ -53,7 +53,6 @@ public struct WinePrefixDiagnostics: Codable, Sendable {
     /// Maximum report size in UTF-8 bytes to keep sharing manageable.
     public static let maxReportBytes = 8_000
 
-    private static let issueURL = "https://github.com/Dunn-Kim/Whisky/issues"
     private static let eventTimestampFormatter = Date.ISO8601FormatStyle()
 
     // MARK: - Prefix State
@@ -119,7 +118,7 @@ public struct WinePrefixDiagnostics: Codable, Sendable {
     }
 
     private func appendHeaderLines(into lines: inout [String], error: String?) {
-        lines.append("Wine Prefix Diagnostics (\(Self.issueURL))")
+        lines.append("Wine Prefix Diagnostics")
         lines.append("Session: \(sessionID.uuidString)")
         lines.append("Generated: \(Date().formatted(Self.eventTimestampFormatter))")
         if let error {

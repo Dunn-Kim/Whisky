@@ -34,7 +34,6 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     private static let reportSectionOverhead = 20
 
     private static let eventTimestampFormatter = Date.ISO8601FormatStyle()
-    private static let issueURL = "https://github.com/Dunn-Kim/Whisky/issues"
 
     public struct InstallAttempt: Codable, Sendable {
         public let startedAt: Date
@@ -145,7 +144,7 @@ public struct WhiskyWineSetupDiagnostics: Codable, Sendable {
     }
 
     private func appendHeaderLines(into lines: inout [String], stage: String, error: String?) {
-        lines.append("WhiskyWine Setup Diagnostics (\(Self.issueURL))")
+        lines.append("WhiskyWine Setup Diagnostics")
         lines.append("Session: \(sessionID.uuidString)")
         lines.append("Stage: \(stage)")
         lines.append("Generated: \(Date().formatted(Self.eventTimestampFormatter))")
