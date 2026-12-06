@@ -235,11 +235,6 @@ struct WhiskyApp: App {
                         openURL(url)
                     }
                 }
-                Button("help.issues") {
-                    if let url = URL(string: "https://github.com/frankea/Whisky/issues") {
-                        openURL(url)
-                    }
-                }
                 Divider()
                 Button("Run Diagnostics\u{2026}") {
                     showDiagnosticsSheet = true
