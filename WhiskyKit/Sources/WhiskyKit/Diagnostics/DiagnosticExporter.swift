@@ -34,35 +34,16 @@ public struct ExportOptions: Sendable {
     /// Number of lines to include in the tail log excerpt.
     public var tailLineCount: Int
 
-    /// Exact strings, such as bottle and program names, that every exported
-    /// file has replaced with `<redacted>`. Ignored when sensitive details
-    /// are included.
-    public var redactedNames: [String]
-
-    /// Whether the ZIP carries Whisky's newest macOS crash report
-    /// (`~/Library/Logs/DiagnosticReports/Whisky*.ips`) when it is recent.
-    public var includeAppCrashReport: Bool
-
-    /// The crash report to include, when the caller already showed the
-    /// reporter which one. `nil` takes the newest recent one at export time.
-    public var appCrashReportURL: URL?
-
     public init(
         includeSensitiveDetails: Bool = false,
         includeRemediationHistory: Bool = true,
         includeFullLog: Bool = true,
-        tailLineCount: Int = 500,
-        redactedNames: [String] = [],
-        includeAppCrashReport: Bool = false,
-        appCrashReportURL: URL? = nil
+        tailLineCount: Int = 500
     ) {
         self.includeSensitiveDetails = includeSensitiveDetails
         self.includeRemediationHistory = includeRemediationHistory
         self.includeFullLog = includeFullLog
         self.tailLineCount = tailLineCount
-        self.redactedNames = redactedNames
-        self.includeAppCrashReport = includeAppCrashReport
-        self.appCrashReportURL = appCrashReportURL
     }
 }
 
@@ -75,18 +56,13 @@ public struct ExportOptions: Sendable {
 /// ## Export Formats
 ///
 /// - **ZIP**: Contains `report.md`, `crash.json`, `env.json`, settings files,
-///   log files, and `system.json`. Created via `/usr/bin/ditto`. Everything
-///   but `report.md` and `system.json` is optional: a report with no crash
-///   has no `crash.json`, and one with no bottle has no bottle files.
+///   log files, and `system.json`. Created via `/usr/bin/ditto`.
 /// - **Markdown**: A single paste-ready Markdown block for GitHub issues.
 ///   Always redacted regardless of options.
 public enum DiagnosticExporter {
     // MARK: - ZIP Export
 
     /// Exports a complete diagnostic report as a ZIP archive at `destination`.
-    ///
-    /// `additionalFiles` maps file names to text written beside the report,
-    /// redacted the same way.
     ///
     /// Creates a temporary directory containing all diagnostic files,
     /// compresses it via `/usr/bin/ditto`, and puts the archive at
@@ -100,13 +76,12 @@ public enum DiagnosticExporter {
     @MainActor
     // swiftlint:disable:next function_parameter_count
     public static func exportZIP(
-        diagnosis: CrashDiagnosis?,
-        bottle: Bottle?,
-        program: Program?,
+        diagnosis: CrashDiagnosis,
+        bottle: Bottle,
+        program: Program,
         logFileURL: URL?,
         timeline: RemediationTimeline?,
         options: ExportOptions = ExportOptions(),
-        additionalFiles: [String: String] = [:],
         to destination: URL
     ) async throws {
         let context = ZIPExportContext(
@@ -115,14 +90,11 @@ public enum DiagnosticExporter {
             program: program,
             logFileURL: logFileURL,
             timeline: timeline,
-            options: options,
-            additionalFiles: additionalFiles
+            options: options
         )
 
         let archive = try await buildZIPArchive(context: context)
         defer { try? FileManager.default.removeItem(at: archive.deletingLastPathComponent()) }
-        // A cancelled export leaves nothing at the destination.
-        try Task.checkCancellation()
         try saveArchive(archive, to: destination)
     }
 
@@ -146,13 +118,7 @@ public enum DiagnosticExporter {
         // Staged in the destination's folder so the swap stays on one volume.
         let staged = destination.deletingLastPathComponent()
             .appending(path: ".\(destination.lastPathComponent).\(UUID().uuidString).partial")
-        do {
-            try fileManager.copyItem(at: archive, to: staged)
-        } catch {
-            // A copy that fails part way can leave a partial file behind.
-            try? fileManager.removeItem(at: staged)
-            throw error
-        }
+        try fileManager.copyItem(at: archive, to: staged)
         do {
             if fileManager.fileExists(atPath: destination.path(percentEncoded: false)) {
                 _ = try fileManager.replaceItemAt(destination, withItemAt: staged)
@@ -175,9 +141,9 @@ public enum DiagnosticExporter {
     /// (keys only, no values).
     ///
     /// - Parameters:
-    ///   - diagnosis: The crash diagnosis to report, or `nil` when nothing crashed.
-    ///   - bottle: The bottle that was analyzed, if any.
-    ///   - program: The program that was analyzed, if any.
+    ///   - diagnosis: The crash diagnosis to report.
+    ///   - bottle: The bottle that was analyzed.
+    ///   - program: The program that was analyzed.
     ///   - timeline: The remediation cards already applied for `program`, if any.
     ///   - options: Export options. `includeRemediationHistory` decides whether
     ///     `timeline` is listed; `includeSensitiveDetails` and `includeFullLog`
@@ -185,9 +151,9 @@ public enum DiagnosticExporter {
     /// - Returns: A Markdown string ready for pasting.
     @MainActor
     public static func generateMarkdownReport(
-        diagnosis: CrashDiagnosis?,
-        bottle: Bottle?,
-        program: Program?,
+        diagnosis: CrashDiagnosis,
+        bottle: Bottle,
+        program: Program,
         timeline: RemediationTimeline? = nil,
         options: ExportOptions = ExportOptions()
     ) async -> String {
@@ -196,8 +162,7 @@ public enum DiagnosticExporter {
             includeSensitiveDetails: false,
             includeRemediationHistory: options.includeRemediationHistory,
             includeFullLog: false,
-            tailLineCount: options.tailLineCount,
-            redactedNames: options.redactedNames
+            tailLineCount: options.tailLineCount
         )
         return generateReportMarkdown(
             diagnosis: diagnosis,
@@ -213,50 +178,48 @@ public enum DiagnosticExporter {
     /// Generates the main report.md content.
     @MainActor
     static func generateReportMarkdown(
-        diagnosis: CrashDiagnosis?,
-        bottle: Bottle?,
-        program: Program?,
+        diagnosis: CrashDiagnosis,
+        bottle: Bottle,
+        program: Program,
         timeline: RemediationTimeline? = nil,
         options: ExportOptions
     ) -> String {
         var markdown = "## Whisky Diagnostic Report\n\n**Generated:** \(Date().formatted())\n\n"
 
         markdown += generateSystemInfoSection()
-        if let bottle {
-            markdown += generateBottleConfigSection(bottle: bottle)
-        }
-        if let program {
-            markdown += "### Program\n\n- **Program:** \(program.name)\n\n"
-        }
-        if let diagnosis {
-            markdown += generateDiagnosisSummarySection(diagnosis: diagnosis)
-            markdown += generateMatchedPatternsSection(diagnosis: diagnosis, options: options)
-            markdown += generateSuggestedRemediationsSection(diagnosis: diagnosis)
-        }
+        markdown += generateBottleConfigSection(bottle: bottle)
+        markdown += generateDiagnosisSummarySection(diagnosis: diagnosis)
+        markdown += generateMatchedPatternsSection(diagnosis: diagnosis)
+        markdown += generateSuggestedRemediationsSection(diagnosis: diagnosis)
         markdown += generateRemediationHistorySection(timeline: timeline, options: options)
-        if let bottle {
-            markdown += generateRockstarLayoutSection(bottle: bottle, options: options)
-            markdown += generateEnvironmentKeysSection(bottle: bottle)
-        }
+        markdown += generateRockstarLayoutSection(bottle: bottle, options: options)
+        markdown += generateEnvironmentKeysSection(bottle: bottle)
 
-        return scrub(markdown, options: options)
-    }
-
-    /// Removes this Mac's identifying names and the names the options list,
-    /// unless sensitive details were asked for. Home paths and secrets are
-    /// handled where each value is produced, since some of them (a path in
-    /// `program-settings.json`) are kept on purpose.
-    static func scrub(_ text: String, options: ExportOptions) -> String {
-        guard !options.includeSensitiveDetails else { return text }
-        // JSON files carry a name with quotes or backslashes escaped, so match that form too.
-        let names = options.redactedNames + options.redactedNames.map(jsonEscaped)
-        // Names the reporter chose to leave out go at any length.
-        return Redactor.redact(names: names, in: Redactor.redactIdentity(text), minimumLength: 1)
+        return markdown
     }
 
     @MainActor
     private static func generateSystemInfoSection() -> String {
-        "### System Info\n\n" + SystemInfo.current().markdownList + "\n"
+        var section = "### System Info\n\n"
+        let version = MacOSVersion.current
+        section += "- **macOS:** \(version.description)\n"
+        if HostArchitecture.isAppleSilicon {
+            section += "- **Architecture:** Apple Silicon (arm64)\n"
+        } else {
+            section += "- **Architecture:** Intel (x86_64)\n"
+        }
+        if let whiskyWineVersion = WhiskyWineInstaller.whiskyWineVersion() {
+            section += "- **WhiskyWine:** \(whiskyWineVersion.major).\(whiskyWineVersion.minor)"
+            section += ".\(whiskyWineVersion.patch)\n"
+        }
+        if let dxvkVersion = WhiskyWineInstaller.whiskyWineDXVKVersion() {
+            section += "- **DXVK:** \(dxvkVersion)\n"
+        }
+        if let dxmtVersion = WhiskyWineInstaller.whiskyWineDXMTVersion() {
+            section += "- **DXMT:** \(dxmtVersion)\n"
+        }
+        section += "\n"
+        return section
     }
 
     @MainActor
@@ -295,7 +258,7 @@ public enum DiagnosticExporter {
     }
 
     @MainActor
-    private static func generateMatchedPatternsSection(diagnosis: CrashDiagnosis, options: ExportOptions) -> String {
+    private static func generateMatchedPatternsSection(diagnosis: CrashDiagnosis) -> String {
         guard !diagnosis.matches.isEmpty else { return "" }
         var section = "### Matched Patterns\n\n"
         for diagMatch in diagnosis.matches.prefix(5) {
@@ -303,10 +266,7 @@ public enum DiagnosticExporter {
             section += "- **\(diagMatch.pattern.id)** [\(diagMatch.pattern.category.exportName)]"
             section += " (\(conf) confidence)\n"
             if !diagMatch.captures.isEmpty {
-                // Captures are log text (a DLL's full path, say), so they get the log's redaction.
-                let captures = diagMatch.captures.joined(separator: ", ")
-                let shown = options.includeSensitiveDetails ? captures : Redactor.redactLogText(captures)
-                section += "  - Captures: \(shown)\n"
+                section += "  - Captures: \(diagMatch.captures.joined(separator: ", "))\n"
             }
         }
         section += "\n"
@@ -423,7 +383,17 @@ public enum DiagnosticExporter {
 
     /// Generates a JSON string with system information.
     static func generateSystemInfoJSON() async -> String {
-        dictionaryToJSON(SystemInfo.current().dictionary)
+        var info: [String: String] = [:]
+        let version = MacOSVersion.current
+        info["macOS"] = version.description
+        info["architecture"] = HostArchitecture.isAppleSilicon ? "arm64" : "x86_64"
+
+        if let whiskyWineVersion = WhiskyWineInstaller.whiskyWineVersion() {
+            info["whiskyWineVersion"] =
+                "\(whiskyWineVersion.major).\(whiskyWineVersion.minor).\(whiskyWineVersion.patch)"
+        }
+
+        return dictionaryToJSON(info)
     }
 }
 
@@ -434,17 +404,17 @@ extension DiagnosticExporter {
     /// On failure the temporary directory is removed.
     @MainActor
     fileprivate static func buildZIPArchive(context: ZIPExportContext) async throws -> URL {
-        let baseName = archiveBaseName(
-            bottleName: context.bottle?.settings.name,
-            programName: context.program?.name,
-            options: context.options
-        )
+        let bottleName = sanitizeName(context.bottle.settings.name)
+        let programName = sanitizeName(context.program.name)
         let dateString = formatDateForFilename(Date())
-        let zipFilename = "\(baseName)-\(dateString).zip"
+        let zipFilename = "Whisky-Diagnostics-\(bottleName)-\(programName)-\(dateString).zip"
 
         let tempDir = FileManager.default.temporaryDirectory
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
-        let contentDir = tempDir.appendingPathComponent(baseName, isDirectory: true)
+        let contentDir = tempDir.appendingPathComponent(
+            "Whisky-Diagnostics-\(bottleName)-\(programName)",
+            isDirectory: true
+        )
         let zipURL = tempDir.appendingPathComponent(zipFilename)
 
         let content = await prepareZIPContent(context: context)
@@ -465,23 +435,18 @@ extension DiagnosticExporter {
 
     @MainActor
     fileprivate static func prepareZIPContent(context: ZIPExportContext) async -> ZIPContent {
-        let options = context.options
-        return await ZIPContent(
+        await ZIPContent(
             reportMarkdown: generateReportMarkdown(
                 diagnosis: context.diagnosis,
                 bottle: context.bottle,
                 program: context.program,
                 timeline: context.timeline,
-                options: options
+                options: context.options
             ),
-            bottleSummary: context.bottle.map { scrub(bottleSettingsSummary(bottle: $0), options: options) },
-            programSummary: context.program.map {
-                scrub(programSettingsSummary(program: $0, options: options), options: options)
-            },
+            bottleSummary: bottleSettingsSummary(bottle: context.bottle),
+            programSummary: programSettingsSummary(program: context.program, options: context.options),
             systemInfo: generateSystemInfoJSON(),
-            environmentJSON: context.bottle.map {
-                scrub(generateEnvironmentJSON(bottle: $0, options: options), options: options)
-            }
+            environmentJSON: generateEnvironmentJSON(bottle: context.bottle, options: context.options)
         )
     }
 
@@ -494,30 +459,29 @@ extension DiagnosticExporter {
                 encoding: .utf8
             )
 
-            if let diagnosis = context.diagnosis {
-                try writeCrashJSON(diagnosis, contentDir: contentDir, options: context.options)
-            }
+            let crashEncoder = JSONEncoder()
+            crashEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            crashEncoder.dateEncodingStrategy = .iso8601
+            let crashData = try crashEncoder.encode(CrashDiagnosisCodableWrapper(context.diagnosis))
+            try crashData.write(to: contentDir.appendingPathComponent("crash.json"))
 
-            let optionalFiles: [(String, String?)] = [
-                ("env.json", content.environmentJSON),
-                ("bottle-settings.json", content.bottleSummary),
-                ("program-settings.json", content.programSummary)
-            ]
-            for case let (name, text?) in optionalFiles {
-                try text.write(to: contentDir.appendingPathComponent(name), atomically: true, encoding: .utf8)
-            }
-            for (name, text) in context.additionalFiles {
-                try scrub(Redactor.redactLogText(text), options: context.options).write(
-                    to: contentDir.appendingPathComponent(sanitizedFileName(name)),
-                    atomically: true,
-                    encoding: .utf8
-                )
-            }
+            try content.environmentJSON.write(
+                to: contentDir.appendingPathComponent("env.json"),
+                atomically: true,
+                encoding: .utf8
+            )
+            try content.bottleSummary.write(
+                to: contentDir.appendingPathComponent("bottle-settings.json"),
+                atomically: true,
+                encoding: .utf8
+            )
+            try content.programSummary.write(
+                to: contentDir.appendingPathComponent("program-settings.json"),
+                atomically: true,
+                encoding: .utf8
+            )
 
             writeLogFiles(contentDir: contentDir, context: context)
-            if context.options.includeAppCrashReport {
-                writeAppCrashReport(contentDir: contentDir, options: context.options)
-            }
 
             try content.systemInfo.write(
                 to: contentDir.appendingPathComponent("system.json"),
@@ -534,32 +498,9 @@ extension DiagnosticExporter {
         }
     }
 
-    /// Writes `crash.json`. Captures are redacted before encoding: JSON
-    /// escapes the slashes in a path, which the path redaction would no
-    /// longer recognise afterwards.
-    fileprivate static func writeCrashJSON(
-        _ diagnosis: CrashDiagnosis,
-        contentDir: URL,
-        options: ExportOptions
-    ) throws {
-        let crashEncoder = JSONEncoder()
-        crashEncoder.outputFormatting = [.prettyPrinted, .sortedKeys]
-        crashEncoder.dateEncodingStrategy = .iso8601
-        let redactCapture: (String) -> String = options.includeSensitiveDetails ? { $0 } : {
-            scrub(Redactor.redactLogText($0), options: options)
-        }
-        let crashData = try crashEncoder.encode(CrashDiagnosisCodableWrapper(diagnosis, capture: redactCapture))
-        let crashJSON = String(data: crashData, encoding: .utf8) ?? ""
-        try scrub(crashJSON, options: options).write(
-            to: contentDir.appendingPathComponent("crash.json"),
-            atomically: true,
-            encoding: .utf8
-        )
-    }
-
     /// The timeline as it goes into an export: before and after values pass
-    /// through ``Redactor`` like the logs do, and lose the names the options
-    /// leave out, unless sensitive details were asked for. Values are recorded redacted already; this keeps an export
+    /// through ``Redactor`` like the logs do, unless sensitive details were
+    /// asked for. Values are recorded redacted already; this keeps an export
     /// safe whatever a future remediation records.
     static func exportedTimeline(_ timeline: RemediationTimeline, options: ExportOptions) -> RemediationTimeline {
         guard !options.includeSensitiveDetails else { return timeline }
@@ -569,8 +510,8 @@ extension DiagnosticExporter {
                 timestamp: entry.timestamp,
                 actionId: entry.actionId,
                 actionTitle: entry.actionTitle,
-                beforeValue: entry.beforeValue.map { scrub(Redactor.redactLogText($0), options: options) },
-                afterValue: entry.afterValue.map { scrub(Redactor.redactLogText($0), options: options) }
+                beforeValue: entry.beforeValue.map(Redactor.redactLogText),
+                afterValue: entry.afterValue.map(Redactor.redactLogText)
             ))
         }
         return redacted
@@ -588,20 +529,21 @@ extension DiagnosticExporter {
         guard let logURL = context.logFileURL else { return }
 
         if context.options.includeFullLog,
-           FileManager.default.fileExists(atPath: logURL.path(percentEncoded: false)),
-           let logContent = try? String(contentsOf: logURL, encoding: .utf8) {
-            let redacted = context.options.includeSensitiveDetails ? logContent
-                : scrub(Redactor.redactLogText(logContent), options: context.options)
-            try? redacted.write(
-                to: contentDir.appendingPathComponent("wine.log"),
-                atomically: true,
-                encoding: .utf8
-            )
+           FileManager.default.fileExists(atPath: logURL.path(percentEncoded: false)) {
+            if let logContent = try? String(contentsOf: logURL, encoding: .utf8) {
+                let redacted = context.options.includeSensitiveDetails ? logContent
+                    : Redactor.redactLogText(logContent)
+                try? redacted.write(
+                    to: contentDir.appendingPathComponent("wine.log"),
+                    atomically: true,
+                    encoding: .utf8
+                )
+            }
         }
 
         let tailText = tailOfLogFile(logURL, lineCount: context.options.tailLineCount)
         let redactedTail = context.options.includeSensitiveDetails ? tailText
-            : scrub(Redactor.redactLogText(tailText), options: context.options)
+            : Redactor.redactLogText(tailText)
         try? redactedTail.write(
             to: contentDir.appendingPathComponent("wine.tail.log"),
             atomically: true,
@@ -639,21 +581,20 @@ extension DiagnosticExporter {
     }
 
     fileprivate struct ZIPExportContext {
-        let diagnosis: CrashDiagnosis?
-        let bottle: Bottle?
-        let program: Program?
+        let diagnosis: CrashDiagnosis
+        let bottle: Bottle
+        let program: Program
         let logFileURL: URL?
         let timeline: RemediationTimeline?
         let options: ExportOptions
-        let additionalFiles: [String: String]
     }
 
     fileprivate struct ZIPContent {
         let reportMarkdown: String
-        let bottleSummary: String?
-        let programSummary: String?
+        let bottleSummary: String
+        let programSummary: String
         let systemInfo: String
-        let environmentJSON: String?
+        let environmentJSON: String
     }
 }
 
@@ -775,10 +716,7 @@ struct CrashDiagnosisCodableWrapper: Codable {
         let captures: [String]
     }
 
-    /// - Parameters:
-    ///   - diagnosis: The diagnosis to encode.
-    ///   - capture: Applied to each capture, which is text out of the log.
-    init(_ diagnosis: CrashDiagnosis, capture: (String) -> String = { $0 }) {
+    init(_ diagnosis: CrashDiagnosis) {
         self.primaryCategory = diagnosis.primaryCategory?.rawValue
         self.primaryConfidence = diagnosis.primaryConfidence?.rawValue
         self.headline = diagnosis.headline
@@ -795,7 +733,7 @@ struct CrashDiagnosisCodableWrapper: Codable {
                 confidence: diagMatch.pattern.confidence,
                 severity: diagMatch.pattern.severity.rawValue,
                 lineIndex: diagMatch.lineIndex,
-                captures: diagMatch.captures.map(capture)
+                captures: diagMatch.captures
             )
         }
     }

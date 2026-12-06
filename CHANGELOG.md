@@ -64,12 +64,6 @@ section is upstream's changelog, unchanged.
 
 ## [Unreleased]
 
-### Fixed
-- The log a problem report quotes no longer fills up with MoltenVK's list of
-  supported Vulkan extensions, which every Wine process that starts Vulkan
-  prints. Those lines are replaced by a count, so the report shows more of
-  the run itself ([#451]).
-
 ## [3.10.5] - 2026-12-04 (App)
 
 ### Added
@@ -81,20 +75,6 @@ section is upstream's changelog, unchanged.
   `en_IN.UTF-8` for games that take their region from the Windows locale.
   Whisky checks the format and says when macOS has no locale by that name
   ([#383]).
-- Help → Report a Problem… (⇧⌘R) opens a GitHub bug report already filled
-  in with what you wrote, your Mac model, chip, memory and macOS version,
-  the engine version (including the beta tag), the bottle's settings, any
-  crash diagnosis and the end of the log. It also saves a ZIP with the
-  full log to Downloads for you to drag into the issue. Your user name,
-  your Mac's name, your full name and recognizable secrets are removed,
-  and you can leave bottle and program names out. The sheet shows the
-  exact text the link sends to GitHub, and the issue is only published
-  when you submit it there. Whisky's own recent crash report can go in
-  the ZIP if you choose. Crash diagnoses and Guided Troubleshooting have
-  a Report This Problem button too ([#446]).
-- Settings → Beta Engine asks whether the installed beta fixed your
-  problem. Either answer copies a result line naming the beta, your Mac
-  and macOS, and opens the beta-testing issues to paste it into ([#446]).
 
 ### Changed
 - The Wine engine download falls back to mirrors when GitHub is slow or
@@ -105,9 +85,9 @@ section is upstream's changelog, unchanged.
 - Permission prompts are now translated. macOS asks for camera,
   microphone, Terminal, folder and volume access in your language
   instead of always in English ([#429]).
-- The French translation covers more of the app, including diagnosis
-  explanations and some audio troubleshooting results. Thanks to the
-  community translators on Crowdin ([#444]).
+- The French translation covers more of the app, including the audio
+  troubleshooting screens. Thanks to the community translators on Crowdin
+  ([#444]).
 
 ### Fixed
 - Launching a program through Steam no longer shows "Crash detected".
@@ -1856,9 +1836,7 @@ up to date.
 [#440]: https://github.com/frankea/Whisky/issues/440
 [#441]: https://github.com/frankea/Whisky/issues/441
 [#444]: https://github.com/frankea/Whisky/issues/444
-[#446]: https://github.com/frankea/Whisky/issues/446
 [#449]: https://github.com/frankea/Whisky/issues/449
-[#451]: https://github.com/frankea/Whisky/issues/451
 [@adurham]: https://github.com/adurham
 [@daydalek]: https://github.com/daydalek
 [@Dunn-Kim]: https://github.com/Dunn-Kim

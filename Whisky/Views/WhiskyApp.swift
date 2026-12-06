@@ -56,7 +56,6 @@ struct WhiskyApp: App {
     @State private var crashDiagnosisBanner: CrashDiagnosisBannerState?
     @State private var crashDiagnosisSheet: CrashDiagnosisBannerState?
     @State private var crashDiagnosisLogText: String = ""
-    @State private var reportProblem: ReportProblemContext?
     @State private var audioDeviceToast: ToastData?
     @State private var audioMonitor = AudioDeviceMonitor()
     @State private var audioAlertTracker = AudioAlertTracker()
@@ -182,9 +181,6 @@ struct WhiskyApp: App {
                         entryContext: target.entryContext
                     )
                 }
-                .sheet(item: $reportProblem) { context in
-                    ReportProblemSheet(initial: context)
-                }
                 .sheet(isPresented: $showMigrate) {
                     MigrateBottlesSheet()
                         .environmentObject(BottleVM.shared)
@@ -197,8 +193,7 @@ struct WhiskyApp: App {
                         bottleName: bottle(forProgramPath: banner.programPath)?.settings.name ?? "",
                         timestamp: Date(),
                         applyBottle: bottle(forProgramPath: banner.programPath),
-                        applyProgramURL: URL(fileURLWithPath: banner.programPath),
-                        reportLogFileURL: banner.logFileURL
+                        applyProgramURL: URL(fileURLWithPath: banner.programPath)
                     )
                     .frame(minWidth: 600, minHeight: 400)
                 }
@@ -267,11 +262,6 @@ struct WhiskyApp: App {
                         openURL(url)
                     }
                 }
-                Button("help.issues") {
-                    if let url = URL(string: "https://github.com/Dunn-Kim/Whisky/issues") {
-                        openURL(url)
-                    }
-                }
                 Divider()
                 Button("Run Diagnostics\u{2026}") {
                     showDiagnosticsSheet = true
@@ -281,11 +271,6 @@ struct WhiskyApp: App {
                     showTroubleshootingPicker = true
                 }
                 .keyboardShortcut("T", modifiers: [.command, .shift])
-                Divider()
-                Button("report.menu") {
-                    reportProblem = ReportProblemContext()
-                }
-                .keyboardShortcut("R", modifiers: [.command, .shift])
             }
         }
         Settings {
