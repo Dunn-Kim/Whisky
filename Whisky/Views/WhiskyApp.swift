@@ -47,13 +47,16 @@ struct WhiskyApp: App {
     @State private var showMigrate: Bool = false
     @State private var showDiagnosticsSheet: Bool = false
     @State private var showTroubleshootingPicker: Bool = false
-    @State private var showTroubleshootingWizard: Bool = false
-    @State private var troubleshootingBottle: Bottle?
-    @State private var troubleshootingProgram: Program?
-    @State private var troubleshootingEntryContext: EntryContext?
+    /// The wizard sheet's target. Item-based: a flag-presented sheet whose
+    /// content read separate optionals opened empty from the Help menu.
+    @State private var troubleshootingTarget: TroubleshootingTarget?
+    /// What the Help menu picker chose, presented once the picker is gone:
+    /// a sheet can't open while the one before it is still closing.
+    @State private var pendingTroubleshootingTarget: TroubleshootingTarget?
     @State private var crashDiagnosisBanner: CrashDiagnosisBannerState?
     @State private var crashDiagnosisSheet: CrashDiagnosisBannerState?
     @State private var crashDiagnosisLogText: String = ""
+    @State private var reportProblem: ReportProblemContext?
     @State private var audioDeviceToast: ToastData?
     @State private var audioMonitor = AudioDeviceMonitor()
     @State private var audioAlertTracker = AudioAlertTracker()
@@ -158,28 +161,29 @@ struct WhiskyApp: App {
                     DiagnosticsPickerSheet()
                         .environmentObject(BottleVM.shared)
                 }
-                .sheet(isPresented: $showTroubleshootingPicker) {
+                .sheet(isPresented: $showTroubleshootingPicker, onDismiss: {
+                    troubleshootingTarget = pendingTroubleshootingTarget
+                    pendingTroubleshootingTarget = nil
+                }, content: {
                     TroubleshootingTargetPicker(
                         bottles: BottleVM.shared.bottles
                     ) { bottle, program in
-                        troubleshootingBottle = bottle
-                        troubleshootingProgram = program
-                        troubleshootingEntryContext = .helpMenu(
-                            bottleURL: bottle.url,
-                            programURL: program?.url
-                        )
-                        showTroubleshootingWizard = true
-                    }
-                }
-                .sheet(isPresented: $showTroubleshootingWizard) {
-                    if let bottle = troubleshootingBottle,
-                       let context = troubleshootingEntryContext {
-                        TroubleshootingWizardView(
+                        pendingTroubleshootingTarget = TroubleshootingTarget(
                             bottle: bottle,
-                            program: troubleshootingProgram,
-                            entryContext: context
+                            program: program,
+                            entryContext: .helpMenu(bottleURL: bottle.url, programURL: program?.url)
                         )
                     }
+                })
+                .sheet(item: $troubleshootingTarget) { target in
+                    TroubleshootingWizardView(
+                        bottle: target.bottle,
+                        program: target.program,
+                        entryContext: target.entryContext
+                    )
+                }
+                .sheet(item: $reportProblem) { context in
+                    ReportProblemSheet(initial: context)
                 }
                 .sheet(isPresented: $showMigrate) {
                     MigrateBottlesSheet()
@@ -193,7 +197,8 @@ struct WhiskyApp: App {
                         bottleName: bottle(forProgramPath: banner.programPath)?.settings.name ?? "",
                         timestamp: Date(),
                         applyBottle: bottle(forProgramPath: banner.programPath),
-                        applyProgramURL: URL(fileURLWithPath: banner.programPath)
+                        applyProgramURL: URL(fileURLWithPath: banner.programPath),
+                        reportLogFileURL: banner.logFileURL
                     )
                     .frame(minWidth: 600, minHeight: 400)
                 }
@@ -263,7 +268,7 @@ struct WhiskyApp: App {
                     }
                 }
                 Button("help.issues") {
-                    if let url = URL(string: "https://github.com/frankea/Whisky/issues") {
+                    if let url = URL(string: "https://github.com/Dunn-Kim/Whisky/issues") {
                         openURL(url)
                     }
                 }
@@ -276,6 +281,11 @@ struct WhiskyApp: App {
                     showTroubleshootingPicker = true
                 }
                 .keyboardShortcut("T", modifiers: [.command, .shift])
+                Divider()
+                Button("report.menu") {
+                    reportProblem = ReportProblemContext()
+                }
+                .keyboardShortcut("R", modifiers: [.command, .shift])
             }
         }
         Settings {
@@ -387,14 +397,15 @@ struct WhiskyApp: App {
             "crashCategory": banner.diagnosis.primaryCategory?.rawValue ?? "unknown",
             "logFileURL": banner.logFileURL.absoluteString
         ]
-        troubleshootingBottle = bottle
-        troubleshootingProgram = program
-        troubleshootingEntryContext = .launchFailure(
-            programURL: program?.url ?? URL(fileURLWithPath: banner.programPath),
-            bottleURL: bottle.url,
-            evidence: evidence
+        troubleshootingTarget = TroubleshootingTarget(
+            bottle: bottle,
+            program: program,
+            entryContext: .launchFailure(
+                programURL: program?.url ?? URL(fileURLWithPath: banner.programPath),
+                bottleURL: bottle.url,
+                evidence: evidence
+            )
         )
-        showTroubleshootingWizard = true
     }
 
     // MARK: - Audio Device Alerts

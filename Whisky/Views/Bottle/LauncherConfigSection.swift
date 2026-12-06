@@ -103,14 +103,16 @@ extension LauncherConfigSection {
 
         Divider()
 
-        // Rockstar is the only launcher that requires DXVK; every launcher
-        // already resolves to DXVK under the Recommended backend
+        // Rockstar is the only launcher that requires DXVK, and only without the
+        // GPTK payload (#408); every launcher already resolves to DXVK under the
+        // Recommended backend
         Toggle("Use DXVK for Rockstar Games Launcher", isOn: $bottle.settings.autoEnableDXVK)
             .help("""
-            Rockstar Games Launcher shows no window without DXVK. When it is this bottle's \
-            launcher, the bottle switches to DXVK on detection and every program in it runs \
-            with DXVK, whatever Graphics Backend is set to. Other launchers already run on DXVK \
-            under the Recommended backend.
+            Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games \
+            Launcher switches to DXVK on detection, and every program in it except the launcher \
+            itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with \
+            Wine's own Direct3D either way, and with the Game Porting Toolkit installed this \
+            setting does nothing. Other launchers already run on DXVK under the Recommended backend.
             """)
 
         Divider()
@@ -212,20 +214,19 @@ extension LauncherConfigSection {
 
     private var localeControls: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Picker("Locale Override:", selection: $bottle.settings.launcherLocale) {
-                ForEach(Locales.allCases, id: \.self) { locale in
-                    Text(locale.pretty()).tag(locale)
-                }
-            }
+            LocaleOverridePicker(
+                title: "Locale Override:",
+                value: $bottle.settings.launcherLocaleOverride
+            )
             .help("""
             Sets the Windows locale for every program in this bottle, including games a launcher starts. \
             Auto keeps the launcher's default: US English for EA App, Epic Games, Battle.net and Rockstar, \
             and the Mac's own language and region otherwise.
             """)
 
-            if bottle.settings.launcherLocale != .auto {
+            if bottle.settings.effectiveLauncherLocale != nil {
                 Text("""
-                Programs in this bottle, the launcher included, use \(bottle.settings.launcherLocale.pretty()). \
+                Programs in this bottle, the launcher included, use \(bottle.settings.launcherLocaleDisplayName). \
                 If the launcher's window stops working, set this back to Auto.
                 """)
                 .font(.caption)

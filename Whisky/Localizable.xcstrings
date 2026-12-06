@@ -963,6 +963,12 @@
     },
     "Apply" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Appliquer"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1007,6 +1013,12 @@
     },
     "Audio" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1023,6 +1035,12 @@
     },
     "Audio Troubleshooting…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépannage audio…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3223,6 +3241,12 @@
     },
     "Details" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Détails"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5799,6 +5823,12 @@
     },
     "Import Selected" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importer la sélection"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6303,6 +6333,12 @@
     },
     "Installing…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installation en cours…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6319,6 +6355,12 @@
     },
     "Install…" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Installer…"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6477,6 +6519,12 @@
     },
     "Last refreshed: %@ ago" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dernière mise à jour : il y a %@"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8042,6 +8090,12 @@
     },
     "Not supported" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non pris en charge"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8058,6 +8112,12 @@
     },
     "Not supported on macOS" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Non pris en charge sur macOS"
+          }
+        },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8918,28 +8978,6 @@
         }
       }
     },
-    "Rockstar Games Launcher shows no window without DXVK. When it is this bottle's launcher, the bottle switches to DXVK on detection and every program in it runs with DXVK, whatever Graphics Backend is set to. Other launchers already run on DXVK under the Recommended backend." : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rockstar Games Launcher shows no window without DXVK. When it is this bottle's launcher, the bottle switches to DXVK on detection and every program in it runs with DXVK, whatever Graphics Backend is set to. Other launchers already run on DXVK under the Recommended backend."
-          }
-        },
-        "en-GB" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rockstar Games Launcher shows no window without DXVK. When it is this bottle's launcher, the bottle switches to DXVK on detection and every program in it runs with DXVK, whatever Graphics Backend is set to. Other launchers already run on DXVK under the Recommended backend."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "没有 DXVK 时 Rockstar Games Launcher 不显示窗口。当它作为此容器的启动器时，容器一经检测到就会切换到 DXVK，容器内所有程序都使用 DXVK，无论图形后端设置为何。其他启动器在“推荐”后端下本已使用 DXVK。"
-          }
-        }
-      }
-    },
     "Run Diagnostics" : {
       "localizations" : {
         "ar" : {
@@ -9534,6 +9572,12 @@
     },
     "Select All" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tout sélectionner"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10880,6 +10924,12 @@
     },
     "Undo: %@" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler : %@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11622,6 +11672,12 @@
     },
     "Whisky" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11632,6 +11688,12 @@
     },
     "Why" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11642,10 +11704,32 @@
     },
     "Why this diagnosis" : {
       "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pourquoi ce diagnostic"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "诊断依据"
+          }
+        }
+      }
+    },
+    "Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games Launcher switches to DXVK on detection, and every program in it except the launcher itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with Wine's own Direct3D either way, and with the Game Porting Toolkit installed this setting does nothing. Other launchers already run on DXVK under the Recommended backend." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games Launcher switches to DXVK on detection, and every program in it except the launcher itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with Wine's own Direct3D either way, and with the Game Porting Toolkit installed this setting does nothing. Other launchers already run on DXVK under the Recommended backend."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Without the Game Porting Toolkit, a bottle whose launcher is the Rockstar Games Launcher switches to DXVK on detection, and every program in it except the launcher itself runs with DXVK, whatever Graphics Backend is set to. The launcher draws with Wine's own Direct3D either way, and with the Game Porting Toolkit installed this setting does nothing. Other launchers already run on DXVK under the Recommended backend."
           }
         }
       }
@@ -13023,6 +13107,12 @@
             "value" : "Unknown"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Inconnu"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13404,6 +13494,12 @@
             "value" : "Audio is disabled in Wine"
           }
         },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "L'audio est désactivé dans Wine"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13471,6 +13567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bluetooth audio device detected"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Périphérique audio Bluetooth détecté"
           }
         },
         "zh-Hans" : {
@@ -14994,6 +15096,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Failed to launch audio test"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impossible de lancer le test audio"
           }
         },
         "zh-Hans" : {
@@ -59606,13 +59714,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With GPTK installed, the Rockstar Games Launcher draws only with Wine's own Direct3D, not with DXVK. Whisky puts Wine's d3d11.dll in this bottle's system folder and gives Steam and Social Club their own copies of DXVK. It cannot while every program in the bottle runs on DXVK, as Use DXVK for Rockstar Games Launcher makes them do in a bottle whose launcher is Rockstar's. Turn this off to keep DXVK in the system folder."
+            "value" : "With GPTK installed, the Rockstar Games Launcher draws only with Wine's own Direct3D, not with DXVK. Whisky puts Wine's d3d11.dll in this bottle's system folder and gives Steam and Social Club their own copies of DXVK. It cannot while every program in the bottle loads DXVK, from its Graphics Backend or a DLL override. Turn this off to keep DXVK in the system folder."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "With GPTK installed, the Rockstar Games Launcher draws only with Wine's own Direct3D, not with DXVK. Whisky puts Wine's d3d11.dll in this bottle's system folder and gives Steam and Social Club their own copies of DXVK. It cannot while every program in the bottle runs on DXVK, as Use DXVK for Rockstar Games Launcher makes them do in a bottle whose launcher is Rockstar's. Turn this off to keep DXVK in the system folder."
+            "value" : "With GPTK installed, the Rockstar Games Launcher draws only with Wine's own Direct3D, not with DXVK. Whisky puts Wine's d3d11.dll in this bottle's system folder and gives Steam and Social Club their own copies of DXVK. It cannot while every program in the bottle loads DXVK, from its Graphics Backend or a DLL override. Turn this off to keep DXVK in the system folder."
           }
         },
         "zh-Hans" : {
@@ -59650,13 +59758,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not applied: every program in this bottle loads native Direct3D 11 (DXVK or DXMT), from its Graphics Backend, a DLL override, or Use DXVK for Rockstar Games Launcher."
+            "value" : "Not applied: every program in this bottle loads native Direct3D 11 (DXVK or DXMT), from its Graphics Backend or a DLL override. Set Graphics Backend to Recommended, and remove any native d3d11 DLL override."
           }
         },
         "en-GB" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not applied: every program in this bottle loads native Direct3D 11 (DXVK or DXMT), from its Graphics Backend, a DLL override, or Use DXVK for Rockstar Games Launcher."
+            "value" : "Not applied: every program in this bottle loads native Direct3D 11 (DXVK or DXMT), from its Graphics Backend or a DLL override. Set Graphics Backend to Recommended, and remove any native d3d11 DLL override."
           }
         },
         "zh-Hans" : {
@@ -61499,6 +61607,70 @@
         }
       }
     },
+    "locale.custom" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Custom…"
+          }
+        }
+      }
+    },
+    "locale.custom.field" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale Identifier"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Locale Identifier"
+          }
+        }
+      }
+    },
+    "locale.custom.invalid" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
+          }
+        }
+      }
+    },
+    "locale.custom.notInstalled %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        }
+      }
+    },
     "locale.title" : {
       "localizations" : {
         "ar" : {
@@ -63075,6 +63247,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "忽略"
+          }
+        }
+      }
+    },
+    "config.graphics.backend.launcherReset.rockstar" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This bottle is back on Recommended. The Rockstar Games Launcher gets its own Direct3D now, so its games keep D3DMetal."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This bottle is back on Recommended. The Rockstar Games Launcher gets its own Direct3D now, so its games keep D3DMetal."
           }
         }
       }
@@ -75068,6 +75256,470 @@
         }
       }
     },
+    "report.bottle" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bottle"
+          }
+        }
+      }
+    },
+    "report.copy" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copy Report"
+          }
+        }
+      }
+    },
+    "report.discussions" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it's a bug, or want help first? Ask in Discussions"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Not sure it's a bug, or want help first? Ask in Discussions"
+          }
+        }
+      }
+    },
+    "report.error.noDownloads" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky couldn't find your Downloads folder. Use Save ZIP… to choose where the ZIP goes."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky couldn't find your Downloads folder. Use Save ZIP… to choose where the ZIP goes."
+          }
+        }
+      }
+    },
+    "report.escalation.description" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a bug report on GitHub, already filled in with what was tried and your system details"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open a bug report on GitHub, already filled in with what was tried and your system details"
+          }
+        }
+      }
+    },
+    "report.includeCrashReport" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Whisky's crash report"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include Whisky's crash report"
+          }
+        }
+      }
+    },
+    "report.includeCrashReport.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky's own crash report from the last 7 days, redacted. It goes in the ZIP only, not in the link."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky's own crash report from the last 7 days, redacted. It goes in the ZIP only, not in the link."
+          }
+        }
+      }
+    },
+    "report.includeLog" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include log excerpt"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include log excerpt"
+          }
+        }
+      }
+    },
+    "report.includeLog.detail" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end of the program's last log, or of Whisky's newest log when no program is picked"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The end of the program's last log, or of Whisky's newest log when no program is picked"
+          }
+        }
+      }
+    },
+    "report.includeNames" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include bottle and program names"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Include bottle and program names"
+          }
+        }
+      }
+    },
+    "report.intro" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Opening it sends the text below to GitHub in the link. The issue is published only when you submit it there."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky fills in a bug report on GitHub with details about your Mac, the engine and the bottle. Opening it sends the text below to GitHub in the link. The issue is published only when you submit it there."
+          }
+        }
+      }
+    },
+    "report.menu" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem…"
+          }
+        }
+      }
+    },
+    "report.none" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "None"
+          }
+        }
+      }
+    },
+    "report.openOnGitHub" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on GitHub"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open on GitHub"
+          }
+        }
+      }
+    },
+    "report.preview" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text that goes into the link"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text that goes into the link"
+          }
+        }
+      }
+    },
+    "report.preview.trimmed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortened to fit in a link. The ZIP has everything."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shortened to fit in a link. The ZIP has everything."
+          }
+        }
+      }
+    },
+    "report.program" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program"
+          }
+        }
+      }
+    },
+    "report.public" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name, your full name and the secrets it recognizes, but names shorter than 3 characters are left as they are. Check the text above before you submit."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub issues are public. Whisky removes your user name, your Mac's name, your full name and the secrets it recognises, but names shorter than 3 characters are left as they are. Check the text above before you submit."
+          }
+        }
+      }
+    },
+    "report.reportThisProblem" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report This Problem…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report This Problem…"
+          }
+        }
+      }
+    },
+    "report.saveZIP" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save ZIP…"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Save ZIP…"
+          }
+        }
+      }
+    },
+    "report.status.copied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied the report to the clipboard."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied the report to the clipboard."
+          }
+        }
+      }
+    },
+    "report.status.opened %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@ to Downloads. Drag this file into the issue. The full report is also on the clipboard."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@ to Downloads. Drag this file into the issue. The full report is also on the clipboard."
+          }
+        }
+      }
+    },
+    "report.status.saved %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved %@."
+          }
+        }
+      }
+    },
+    "report.steps" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps to reproduce (optional)"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steps to reproduce (optional)"
+          }
+        }
+      }
+    },
+    "report.steps.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open the bottle  2. Run the program  3. …"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1. Open the bottle  2. Run the program  3. …"
+          }
+        }
+      }
+    },
+    "report.title" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report a Problem"
+          }
+        }
+      }
+    },
+    "report.whatHappened" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What happened?"
+          }
+        }
+      }
+    },
+    "report.whatHappened.placeholder" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: the game opens to a black window and closes after a few seconds."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For example: the game opens to a black window and closes after a few seconds."
+          }
+        }
+      }
+    },
+    "report.zipContents %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ZIP holds: %@"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The ZIP holds: %@"
+          }
+        }
+      }
+    },
     "run.bottle" : {
       "localizations" : {
         "ar" : {
@@ -75490,6 +76142,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Check for Beta Engines"
+          }
+        }
+      }
+    },
+    "settings.betaEngine.feedback.broken" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still Broken"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Still Broken"
+          }
+        }
+      }
+    },
+    "settings.betaEngine.feedback.copied" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied your result. Paste it into your issue on the page that just opened."
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copied your result. Paste it into your issue on the page that just opened."
+          }
+        }
+      }
+    },
+    "settings.betaEngine.feedback.fixed" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, It's Fixed"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yes, It's Fixed"
+          }
+        }
+      }
+    },
+    "settings.betaEngine.feedback.question" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did this beta fix your problem?"
+          }
+        },
+        "en-GB" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Did this beta fix your problem?"
           }
         }
       }
