@@ -1,0 +1,16 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$(git rev-parse --show-toplevel)/.claude/hooks/lint-stop.sh\"",
+            "timeout": 180,
+            "statusMessage": "swiftlint·swiftformat·l10n 확인"
+          }
+        ]
+      }
+    ]
+  }
+}

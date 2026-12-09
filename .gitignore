@@ -102,7 +102,9 @@ strix_runs/
 # Claude Code
 CLAUDE.md
 plans/
-.claude/
+.claude/*
+!.claude/settings.json
+!.claude/hooks/
 mise.toml
 
 # Never commit exported signing material (see docs/ReleaseWorkflow.md credential continuity)

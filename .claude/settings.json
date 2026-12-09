@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(git push upstream*)"
+    ],
+    "ask": [
+      "Bash(gh *frankea*)",
+      "Bash(gh pr create*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/lint-stop.sh\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}
