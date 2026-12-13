@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "ask": [
+      "Bash(gh pr create*)",
+      "Bash(gh pr comment*)",
+      "Bash(gh pr review*)",
+      "Bash(gh issue create*)",
+      "Bash(gh issue comment*)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"${CLAUDE_PROJECT_DIR:-.}/.claude/hooks/lint-stop.sh\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}
