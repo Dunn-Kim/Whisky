@@ -57471,6 +57471,12 @@
             "state" : "translated",
             "value" : "“%@” doesn't contain Apple's D3DMetal files, so it can't be imported. Choose the Game Porting Toolkit disk image (.dmg) you downloaded from Apple instead."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”不含 Apple 的 D3DMetal 文件，无法导入。请改为选择你从 Apple 下载的 Game Porting Toolkit 磁盘映像（.dmg）。"
+          }
         }
       }
     },
@@ -61472,6 +61478,12 @@
             "state" : "translated",
             "value" : "Custom…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义…"
+          }
         }
       }
     },
@@ -61487,6 +61499,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locale Identifier"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域标识符"
           }
         }
       }
@@ -61504,6 +61522,12 @@
             "state" : "translated",
             "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入区域标识符，格式例如 en_IN 或 en_IN.UTF-8：语言，下划线，最后为国家/地区。"
+          }
         }
       }
     },
@@ -61519,6 +61543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 没有名为 %@ 的区域设置，程序将以美式英语运行。请检查拼写，或加上 .UTF-8。"
           }
         }
       }
@@ -75417,6 +75447,12 @@
             "state" : "translated",
             "value" : "Beta Engine"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta 引擎"
+          }
         }
       }
     },
@@ -75432,6 +75468,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Check for Newer Beta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "检查更新的 Beta"
           }
         }
       }
@@ -75449,6 +75491,12 @@
             "state" : "translated",
             "value" : "Install Beta"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Beta"
+          }
         }
       }
     },
@@ -75465,6 +75513,12 @@
             "state" : "translated",
             "value" : "Whisky downloads the beta, verifies it, and only then swaps it in. Your bottles stay as they are, and you can switch back to the stable engine in Settings at any time."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 会先下载并验证 Beta，然后才会替换。容器保持不变，你可以随时在设置中切回稳定引擎。"
+          }
         }
       }
     },
@@ -75480,6 +75534,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Install beta engine %@?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装 Beta 引擎 %@？"
           }
         }
       }
@@ -75498,6 +75558,12 @@
             "state" : "translated",
             "value" : "GitHub answered with HTTP %lld. Try again later."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GitHub 返回 HTTP %lld。请稍后重试。"
+          }
         }
       }
     },
@@ -75515,6 +75581,12 @@
             "state" : "translated",
             "value" : "Couldn't read which engine is current. Check your connection and try again."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取当前引擎。请检查网络连接后重试。"
+          }
         }
       }
     },
@@ -75530,6 +75602,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Couldn't Check for Beta Engines"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法检查 Beta 引擎"
           }
         }
       }
@@ -75547,6 +75625,12 @@
             "state" : "translated",
             "value" : "Beta engines carry fixes that are waiting for testers. They can also break things that work today, so you can switch back to the stable engine here at any time. Your bottles stay as they are."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beta 引擎包含等待测试的修复。它也可能破坏目前正常的功能，因此你可以随时在这里切回稳定引擎。容器保持不变。"
+          }
         }
       }
     },
@@ -75562,6 +75646,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Installed Engine"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装的引擎"
           }
         }
       }
@@ -75579,6 +75669,12 @@
             "state" : "translated",
             "value" : "%@ (beta)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@（Beta）"
+          }
         }
       }
     },
@@ -75594,6 +75690,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Not installed"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未安装"
           }
         }
       }
@@ -75611,6 +75713,12 @@
             "state" : "translated",
             "value" : "There's no beta engine newer than the stable engine right now."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当前没有比稳定引擎更新的 Beta 引擎。"
+          }
         }
       }
     },
@@ -75626,6 +75734,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You're testing a beta engine. Thanks! Tell us how it goes on its release page, and switch back to stable if something breaks."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你正在测试 Beta 引擎，谢谢！请在其发布页告诉我们体验如何，如有问题可切回稳定版。"
           }
         }
       }
@@ -75643,6 +75757,12 @@
             "state" : "translated",
             "value" : "Release Notes"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "发布说明"
+          }
         }
       }
     },
@@ -75658,6 +75778,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch Back to Stable"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切回稳定版"
           }
         }
       }
@@ -75675,6 +75801,12 @@
             "state" : "translated",
             "value" : "Whisky downloads the stable engine and replaces the beta with it. Your bottles stay as they are."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Whisky 会下载稳定引擎并用它替换 Beta。容器保持不变。"
+          }
         }
       }
     },
@@ -75690,6 +75822,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Switch back to the stable engine?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切回稳定引擎？"
           }
         }
       }
@@ -75707,6 +75845,12 @@
             "state" : "translated",
             "value" : "Programs are still running in %@. Quit them before changing the engine."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 中仍有程序在运行。请先退出它们再更改引擎。"
+          }
         }
       }
     },
@@ -75722,6 +75866,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Quit Running Programs First"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请先退出正在运行的程序"
           }
         }
       }
@@ -75739,6 +75889,12 @@
             "state" : "translated",
             "value" : "Stable engine %@ includes this beta's fixes. Switching back to stable is recommended."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "稳定引擎 %@ 已包含此 Beta 的修复。建议切回稳定版。"
+          }
         }
       }
     },
@@ -75755,6 +75911,12 @@
             "state" : "translated",
             "value" : "Try Beta Engine…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试用 Beta 引擎…"
+          }
         }
       }
     },
@@ -75770,6 +75932,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You already have the newest beta engine."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你已经是最新的 Beta 引擎了。"
           }
         }
       }
@@ -76231,6 +76399,12 @@
             "state" : "translated",
             "value" : "Download Game Porting Toolkit from Apple"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 下载 Game Porting Toolkit"
+          }
         }
       }
     },
@@ -76586,6 +76760,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Download Game Porting Toolkit from Apple (sign in with your Apple Account), then click “Import from Game Porting Toolkit…” and choose the downloaded .dmg file. You don't need to open it first. Whisky also accepts the Evaluation environment disk image inside it, its redist folder, or an app that bundles D3DMetal, such as a Homebrew “Game Porting Toolkit.app”."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从 Apple 下载 Game Porting Toolkit（需登录 Apple 账户），然后点击“从 Game Porting Toolkit 导入…”并选择下载的 .dmg 文件。无需先打开它。Whisky 也接受其中的评估环境磁盘映像、其 redist 文件夹，或自带 D3DMetal 的应用（例如 Homebrew 的“Game Porting Toolkit.app”）。"
           }
         }
       }

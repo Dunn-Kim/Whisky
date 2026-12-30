@@ -45,6 +45,17 @@ section is upstream's changelog, unchanged.
 - The Pages deployment in the documentation workflow runs only in upstream's
   repository.
 
+### Fixed in the 3.10.6 update
+- Run Diagnostics keeps the program and bottle it analysed, so a suggested
+  fix applies to the program whose log is on screen.
+- The Among Us Game Configuration turns off the shader cache to keep the
+  shadow glitch from returning on D3DMetal.
+- Whisky can import Game Porting Toolkit 4.0 beta 4 with Apple's signed
+  `CrossArchitecture.framework` ([upstream #459](https://github.com/frankea/Whisky/pull/459)).
+- Launching a program refreshes stale builtin GPTK DLLs in its bottle after
+  a toolkit change, so an old D3D12 interposer no longer breaks the launch
+  ([upstream #465](https://github.com/frankea/Whisky/pull/465)).
+
 ### Fixed
 - `DXMT_CONFIG` entries from the bottle, the program and a Game Configuration
   are merged instead of the last one replacing the others.
