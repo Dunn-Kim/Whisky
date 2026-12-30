@@ -52181,6 +52181,12 @@
             "state" : "translated",
             "value" : "Custom…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义…"
+          }
         }
       }
     },
@@ -52196,6 +52202,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Locale Identifier"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "区域标识符"
           }
         }
       }
@@ -52213,6 +52225,12 @@
             "state" : "translated",
             "value" : "Type a locale such as en_IN or en_IN.UTF-8: a language, an underscore, then a country."
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "输入区域标识符，格式例如 en_IN 或 en_IN.UTF-8：语言，下划线，最后为国家/地区。"
+          }
         }
       }
     },
@@ -52228,6 +52246,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "macOS has no locale named %@, so programs will run in US English. Check the spelling, or add .UTF-8."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "macOS 没有名为 %@ 的区域设置，程序将以美式英语运行。请检查拼写，或加上 .UTF-8。"
           }
         }
       }
