@@ -41,6 +41,7 @@ struct DiagnosticsPickerSheet: View {
     @State private var selectedProgram: Program?
     @State private var isAnalyzing = false
     @State private var showDiagnosticsResult = false
+    @State private var resultProgram: Program?
     @State private var resultDiagnosis: CrashDiagnosis?
     @State private var resultLogText: String = ""
 
@@ -55,6 +56,7 @@ struct DiagnosticsPickerSheet: View {
                     Text(bottle.settings.name).tag(bottle as Bottle?)
                 }
             }
+            .disabled(isAnalyzing)
 
             if let bottle = selectedBottle {
                 Picker("Program", selection: $selectedProgram) {
@@ -63,6 +65,7 @@ struct DiagnosticsPickerSheet: View {
                         Text(program.name).tag(program as Program?)
                     }
                 }
+                .disabled(isAnalyzing)
             }
 
             HStack {
@@ -91,14 +94,14 @@ struct DiagnosticsPickerSheet: View {
             selectedProgram = nil
         }
         .sheet(isPresented: $showDiagnosticsResult) {
-            if let diagnosis = resultDiagnosis, let program = selectedProgram {
+            if let diagnosis = resultDiagnosis, let program = resultProgram {
                 DiagnosticsView(
                     diagnosis: diagnosis,
                     logText: resultLogText,
                     programName: program.name,
-                    bottleName: selectedBottle?.settings.name ?? "",
+                    bottleName: program.bottle.settings.name,
                     timestamp: Date(),
-                    applyBottle: selectedBottle,
+                    applyBottle: program.bottle,
                     applyProgramURL: program.url
                 )
                 .frame(minWidth: 600, minHeight: 400)
@@ -117,6 +120,7 @@ struct DiagnosticsPickerSheet: View {
                 isAnalyzing = false
                 return
             }
+            resultProgram = program
             resultDiagnosis = diagnosis
             resultLogText = (try? String(contentsOf: logURL, encoding: .utf8)) ?? ""
             isAnalyzing = false

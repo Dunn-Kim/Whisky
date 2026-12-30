@@ -65,6 +65,8 @@ that branch only.
   and process checks no troubleshooting flow used.
 
 #### Fixed
+- Run Diagnostics keeps the program and bottle it analysed, so a suggested
+  fix applies to the program whose log is on screen.
 - A migrated bottle keeps its own Desktop and Documents folders.
 - Opening Whisky no longer ends a game started from a shortcut or
   `whisky-native run`.
